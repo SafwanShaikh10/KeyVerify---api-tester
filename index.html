@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KeyVerify</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A1931 0%, #1A3D63 25%, #4A7FA7 50%, #B3CFE5 75%, #F6FAFD 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0A1931;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 600px;
+      padding: 24px;
+    }
+
+    .card {
+      background: rgba(246, 250, 253, 0.95);
+      backdrop-filter: blur(12px);
+      border: 2px solid #B3CFE5;
+      border-radius: 24px;
+      padding: 40px 36px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .logo-icon {
+      width: 44px; height: 44px;
+      background: #0A1931;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    
+    .logo-icon svg {
+      stroke: #F6FAFD;
+    }
+
+    h1 { font-size: 1.25rem; font-weight: 700; color: #0A1931; letter-spacing: -0.02em; }
+    .subtitle { font-size: 0.78rem; color: #1A3D63; margin-top: 2px; }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #0A1931;
+      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Provider pills */
+    .providers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .provider-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 30px;
+      border: 1px solid #4A7FA7;
+      background: transparent;
+      color: #1A3D63;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .provider-pill:hover {
+      background: rgba(74, 127, 167, 0.1);
+    }
+
+    .provider-pill.active {
+      background: #4A7FA7;
+      color: #F6FAFD;
+      border-color: #4A7FA7;
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Auto-detect badge */
+    .detect-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      color: #4A7FA7;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .detect-badge.show { display: flex; }
+
+    /* Inputs */
+    .input-wrap { position: relative; margin-bottom: 16px; }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      background: transparent;
+      border: 1px solid #B3CFE5;
+      border-radius: 12px;
+      color: #0A1931;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(26, 61, 99, 0.5);
+    }
+
+    input[type="text"], input[type="password"] { padding: 12px 44px 12px 14px; }
+    select { padding: 12px 14px; cursor: pointer; appearance: none; }
+    textarea { padding: 12px 14px; resize: vertical; min-height: 90px; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #4A7FA7;
+      box-shadow: 0 0 0 2px rgba(74, 127, 167, 0.2);
+    }
+
+    .eye-btn {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: #1A3D63;
+      display: flex; align-items: center; transition: opacity 0.2s;
+    }
+    .eye-btn:hover { opacity: 0.7; }
+
+    .model-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .model-row > div { flex: 1; }
+
+    .prompt-wrap { margin-bottom: 20px; }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #0A1931;
+      color: #F6FAFD;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:hover:not(:disabled) { background: #1A3D63; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(246, 250, 253, 0.3);
+      border-top-color: #F6FAFD;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-box {
+      margin-top: 20px;
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-box.success { background: transparent; border: 2px solid #4A7FA7; color: #0A1931; }
+    .result-box.error   { background: rgba(26, 61, 99, 0.05); border: 2px dashed #1A3D63; color: #0A1931; }
+
+    .result-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; opacity: 0.8; }
+    .result-text  { white-space: pre-wrap; word-break: break-word; color: #0A1931; }
+
+    .meta-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; background: #4A7FA7; color: #F6FAFD; }
+
+    select option { background: #F6FAFD; color: #0A1931; }
+
+    .divider { height: 1px; background: rgba(179, 207, 229, 0.5); margin: 20px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>KeyVerify</h1>
+        <div class="subtitle">OpenAI · Groq · Gemini · Mistral · Cohere · OpenRouter</div>
+      </div>
+    </div>
+
+    <!-- Provider Selector -->
+    <label>Provider</label>
+    <div class="providers" id="providerPills">
+      <button class="provider-pill active" data-provider="openai"     onclick="selectProvider('openai')">    <span class="dot"></span> OpenAI    </button>
+      <button class="provider-pill"        data-provider="groq"       onclick="selectProvider('groq')">      <span class="dot"></span> Groq      </button>
+      <button class="provider-pill"        data-provider="gemini"     onclick="selectProvider('gemini')">    <span class="dot"></span> Gemini    </button>
+      <button class="provider-pill"        data-provider="mistral"    onclick="selectProvider('mistral')">   <span class="dot"></span> Mistral   </button>
+      <button class="provider-pill"        data-provider="cohere"     onclick="selectProvider('cohere')">    <span class="dot"></span> Cohere    </button>
+      <button class="provider-pill"        data-provider="openrouter" onclick="selectProvider('openrouter')"><span class="dot"></span> OpenRouter</button>
+    </div>
+
+    <!-- API Key -->
+    <label for="apiKey">API Key</label>
+    <div class="input-wrap">
+      <input type="password" id="apiKey" placeholder="Paste your API key here…" oninput="autoDetect()"/>
+      <button class="eye-btn" id="toggleKey" title="Show/hide">
+        <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+    <div class="detect-badge" id="detectBadge">Provider auto-detected</div>
+
+
+
+    <!-- Prompt -->
+    <div class="prompt-wrap">
+      <label for="prompt">Test Prompt</label>
+      <textarea id="prompt">Say hello and confirm the API is working.</textarea>
+    </div>
+
+    <button class="btn" id="testBtn" onclick="testKey()">
+      <span class="spinner" id="spinner"></span>
+      <span id="btnText">Run Test</span>
+    </button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-label" id="resultLabel"></div>
+      <div class="result-text"  id="resultText"></div>
+      <div class="meta-row"     id="metaRow"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Provider Config ─────────────────────────────────────────────────────────
+const PROVIDERS = {
+  openai:     { name: 'OpenAI',     prefix: 'sk-',    defaultModel: 'gpt-3.5-turbo',                          call: callOpenAICompat('https://api.openai.com/v1/chat/completions') },
+  groq:       { name: 'Groq',       prefix: 'gsk_',   defaultModel: 'llama-3.1-8b-instant',                         call: callOpenAICompat('https://api.groq.com/openai/v1/chat/completions') },
+  gemini:     { name: 'Gemini',     prefix: 'AIza',   defaultModel: 'gemini-1.5-flash',                       call: callGemini },
+  mistral:    { name: 'Mistral',    prefix: null,     defaultModel: 'mistral-small-latest',                   call: callOpenAICompat('https://api.mistral.ai/v1/chat/completions') },
+  cohere:     { name: 'Cohere',     prefix: null,     defaultModel: 'command-r',                              call: callCohere },
+  openrouter: { name: 'OpenRouter', prefix: 'sk-or-', defaultModel: 'meta-llama/llama-3-8b-instruct:free',   call: callOpenAICompat('https://openrouter.ai/api/v1/chat/completions') }
+};
+
+let currentProvider = 'openai';
+
+// ─── OpenAI-compatible call factory ──────────────────────────────────────────
+function callOpenAICompat(url) {
+  return async function(key, model, prompt) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+      body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 300 })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+    return {
+      reply: data.choices?.[0]?.message?.content || '(no content)',
+      model: data.model || model,
+      tokens: data.usage?.total_tokens ?? '—'
+    };
+  };
+}
+
+// ─── Gemini call ─────────────────────────────────────────────────────────────
+async function callGemini(key, model, prompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+  const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '(no content)';
+  const tokens = data.usageMetadata?.totalTokenCount ?? '—';
+  return { reply, model, tokens };
+}
+
+// ─── Cohere call ─────────────────────────────────────────────────────────────
+async function callCohere(key, model, prompt) {
+  const res = await fetch('https://api.cohere.ai/v2/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+  const reply = data.message?.content?.[0]?.text || '(no content)';
+  const tokens = data.usage?.tokens?.input_tokens + data.usage?.tokens?.output_tokens || '—';
+  return { reply, model, tokens };
+}
+
+// ─── Auto-detect from key prefix ─────────────────────────────────────────────
+function autoDetect() {
+  const key = document.getElementById('apiKey').value.trim();
+  const badge = document.getElementById('detectBadge');
+  for (const [id, cfg] of Object.entries(PROVIDERS)) {
+    if (cfg.prefix && key.startsWith(cfg.prefix)) {
+      selectProvider(id);
+      badge.classList.add('show');
+      return;
+    }
+  }
+  badge.classList.remove('show');
+}
+
+// ─── Select provider ──────────────────────────────────────────────────────────
+function selectProvider(id) {
+  currentProvider = id;
+  document.querySelectorAll('.provider-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.provider === id);
+  });
+}
+
+// ─── Run Test ─────────────────────────────────────────────────────────────────
+async function testKey() {
+  const key    = document.getElementById('apiKey').value.trim();
+  const model  = PROVIDERS[currentProvider].defaultModel;
+  const prompt = document.getElementById('prompt').value.trim();
+
+  const btn       = document.getElementById('testBtn');
+  const spinner   = document.getElementById('spinner');
+  const btnText   = document.getElementById('btnText');
+  const resultBox = document.getElementById('resultBox');
+  const resultLabel = document.getElementById('resultLabel');
+  const resultText  = document.getElementById('resultText');
+  const metaRow     = document.getElementById('metaRow');
+
+  if (!key)    { alert('Please enter your API key.'); return; }
+  if (!prompt) { alert('Please enter a test prompt.'); return; }
+
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  btnText.textContent = 'Testing…';
+  resultBox.style.display = 'none';
+
+  try {
+    const provider = PROVIDERS[currentProvider];
+    const { reply, model: usedModel, tokens } = await provider.call(key, model, prompt);
+
+    resultBox.className = 'result-box success';
+    resultLabel.textContent = `Success — ${provider.name} Key is Valid`;
+    resultText.textContent = reply;
+    metaRow.innerHTML = `
+      <span class="badge">Provider: ${provider.name}</span>
+      <span class="badge">Model: ${usedModel}</span>
+      <span class="badge">Tokens: ${tokens}</span>
+    `;
+  } catch (err) {
+    resultBox.className = 'result-box error';
+    const msg = err.message.toLowerCase();
+    
+    // Check if it's a model deprecation error
+    if (msg.includes('decommissioned') || msg.includes('deprecated') || msg.includes('does not exist') || msg.includes('no longer supported')) {
+      resultLabel.textContent = 'API Key is Valid, but Model is Discontinued';
+      resultText.innerHTML = `<strong>Good news: Your API key works perfectly!</strong><br><br>However, the default AI model this tester uses for this provider has been discontinued by them.<br><br><strong>What to do next:</strong><br>Open the <code>index.html</code> file in any text editor, find the <code>PROVIDERS</code> configuration at the bottom, and update the <code>defaultModel</code> for this provider to their newest model.<br><br><span style="opacity:0.7; font-size:0.8em">Original error: ${err.message}</span>`;
+    } 
+    // Check if it's an invalid key error
+    else if (msg.includes('401') || msg.includes('unauthorized') || msg.includes('invalid') || msg.includes('incorrect api key')) {
+      resultLabel.textContent = 'Invalid API Key';
+      resultText.textContent = err.message;
+    } 
+    // General errors
+    else {
+      resultLabel.textContent = 'Test Failed';
+      resultText.textContent = err.message;
+    }
+    metaRow.innerHTML = '';
+  }
+
+  resultBox.style.display = 'block';
+  btn.disabled = false;
+  spinner.style.display = 'none';
+  btnText.textContent = 'Run Test';
+}
+
+// ─── Eye toggle ───────────────────────────────────────────────────────────────
+let visible = false;
+document.getElementById('toggleKey').addEventListener('click', () => {
+  visible = !visible;
+  document.getElementById('apiKey').type = visible ? 'text' : 'password';
+  document.getElementById('eyeIcon').innerHTML = visible
+    ? `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`
+    : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+});
+
+// Init
+selectProvider('openai');
+</script>
+</body>
+</html>
