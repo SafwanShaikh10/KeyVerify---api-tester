@@ -1,8 +1,11 @@
 # KeyVerify 🌊
 
-A beautiful, local-first universal API tester for AI models. 
+## 📝 Description
+KeyVerify is a sleek, local-first universal API tester designed for developers and AI enthusiasts. 
 
-Test your API keys across multiple top-tier AI providers directly in your browser without worrying about security or server-side logging. All API calls are made directly from your machine to the provider's endpoints.
+When working with multiple AI models across different providers (like OpenAI, Groq, or Gemini), managing and verifying API keys can be a hassle. KeyVerify solves this by giving you a single, unified interface to test your keys instantly. 
+
+Most importantly, it prioritizes **security and privacy**. KeyVerify is a completely serverless, single-file web application. It runs entirely within your browser, meaning your sensitive API keys are never transmitted to any third-party servers, databases, or logs—they go directly from your machine to the official AI provider.
 
 ## 📸 Screenshots
 
